@@ -1,0 +1,53 @@
+plugins {
+    id 'java-library'
+}
+
+group   = 'io.jpanda'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// ── Repositories ──────────────────────────────────────────────────────────────
+// Use only local Gradle-distribution JARs so the build works fully offline.
+repositories {
+    flatDir { dirs '/opt/gradle-8.14.3/lib' }
+}
+
+// ── Dependencies ──────────────────────────────────────────────────────────────
+dependencies {
+    testImplementation files(
+        '/opt/gradle-8.14.3/lib/junit-4.13.2.jar',
+        '/opt/gradle-8.14.3/lib/hamcrest-core-1.3.jar'
+    )
+}
+
+// ── Compiler: enable incubator Vector API ────────────────────────────────────
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += [
+        '--add-modules', 'jdk.incubator.vector'
+    ]
+}
+
+// ── Tests: forward incubator module to the test JVM ──────────────────────────
+test {
+    useJUnit()
+    jvmArgs '--add-modules', 'jdk.incubator.vector'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        showStandardStreams = false
+        exceptionFormat    = 'full'
+    }
+}
+
+// ── Jar manifest ─────────────────────────────────────────────────────────────
+jar {
+    manifest {
+        attributes(
+            'Main-Class' : 'io.jpanda.JPanda',
+            'Add-Modules': 'jdk.incubator.vector'
+        )
+    }
+}
